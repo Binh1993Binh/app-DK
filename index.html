@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Xử Lý Số Liệu K98</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #334155;
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .input-field:focus {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.1);
+        }
+
+        /* Tối ưu khi in ấn */
+        @media print {
+            body { background-color: white !important; margin: 0; padding: 0; }
+            .no-print { display: none !important; }
+            .print-border { border: none !important; box-shadow: none !important; }
+            .print-container { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+            .print-text-black { color: black !important; }
+            .page-break-inside-avoid { page-break-inside: avoid; }
+            input, select {
+                border: none !important;
+                background: transparent !important;
+                padding: 0 !important;
+                color: black !important;
+                font-weight: 600;
+            }
+            input::placeholder { color: transparent; }
+            /* Chỉ in Tab 1, giấu Tab 2 */
+            #tabReport { display: block !important; }
+            #tabCalc { display: none !important; }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen py-8 px-4 sm:px-6 print:py-0 print:px-0">
+
+    <div class="max-w-5xl mx-auto print-container">
+        
+        <!-- Header & Tabs -->
+        <div class="mb-6 no-print">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-4 gap-4">
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-layer-group text-blue-600"></i> Hệ Thống Xử Lý Số Liệu K98
+                    </h1>
+                </div>
+                <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg shadow transition-colors flex items-center gap-2 whitespace-nowrap">
+                    <i class="fa-solid fa-print"></i> In Biên Bản
+                </button>
+            </div>
+            
+            <!-- Điều hướng Tab -->
+            <div class="flex space-x-1 border-b border-slate-300 overflow-x-auto">
+                <button id="btnTabReport" onclick="switchTab('report')" class="py-2.5 px-6 border-b-2 font-bold text-blue-600 border-blue-600 hover:bg-blue-50 transition-colors rounded-t-lg flex items-center gap-2 whitespace-nowrap">
+                    <i class="fa-solid fa-file-contract"></i> 1. Biên Bản Thí Nghiệm
+                </button>
+                <button id="btnTabCalc" onclick="switchTab('calc')" class="py-2.5 px-6 border-b-2 font-medium text-slate-500 border-transparent hover:text-slate-800 hover:bg-slate-100 transition-colors rounded-t-lg flex items-center gap-2 whitespace-nowrap">
+                    <i class="fa-solid fa-calculator"></i> 2. Tiện Ích Tính Ngược Độ Ẩm
+                </button>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 1: BIÊN BẢN KIỂM TRA ĐỘ CHẶT           -->
+        <!-- ========================================== -->
+        <div id="tabReport" class="bg-white rounded-2xl shadow-xl border border-slate-200 print-border overflow-hidden block">
+            
+            <div class="text-center p-8 border-b border-slate-200">
+                <h2 class="text-xl md:text-2xl font-bold uppercase print-text-black mb-2">Biên Bản Kiểm Tra Độ Chặt Hiện Trường</h2>
+                <p class="text-slate-600 font-medium italic">Phương pháp thí nghiệm bằng phễu rót cát</p>
+            </div>
+
+            <div class="p-6 md:p-8">
+                <!-- I. Thông tin chung -->
+                <div class="mb-8 page-break-inside-avoid">
+                    <h3 class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4 border-l-4 border-blue-500 pl-3">I. Thông tin chung</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="flex items-center gap-3">
+                            <label class="font-medium text-slate-700 whitespace-nowrap min-w-[120px]">Dự án:</label>
+                            <input type="text" class="input-field flex-1 border-b border-slate-300 focus:border-blue-500 focus:outline-none py-1 bg-transparent" value="Đường cao tốc Bắc - Nam">
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <label class="font-medium text-slate-700 whitespace-nowrap min-w-[120px]">Hạng mục:</label>
+                            <input type="text" class="input-field flex-1 border-b border-slate-300 focus:border-blue-500 focus:outline-none py-1 bg-transparent" value="Nền đường K98">
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <label class="font-medium text-slate-700 whitespace-nowrap min-w-[120px]">Vị trí/Lý trình:</label>
+                            <input type="text" class="input-field flex-1 border-b border-slate-300 focus:border-blue-500 focus:outline-none py-1 bg-transparent" value="Km12+500 (Phải tuyến)">
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <label class="font-medium text-slate-700 whitespace-nowrap min-w-[120px]">Ngày thử nghiệm:</label>
+                            <input type="date" class="input-field flex-1 border-b border-slate-300 focus:border-blue-500 focus:outline-none py-1 bg-transparent" id="currentDate">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- II. Số liệu đầu vào -->
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4 border-l-4 border-emerald-500 pl-3">II. Số liệu đầu vào</h3>
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-100 space-y-4">
+                            
+                            <div class="pb-3 mb-3 border-b border-slate-200">
+                                <div class="flex justify-between items-center mb-3">
+                                    <label class="text-sm font-semibold text-slate-700">Dung trọng cát chuẩn (<span class="text-xs">&gamma;<sub>cát</sub></span>)</label>
+                                    <div class="flex items-center border border-slate-300 rounded bg-white w-32 transition-all">
+                                        <input type="number" id="sandDensity" value="1.42" step="0.01" class="w-full px-2 py-1 outline-none text-right rounded font-mono font-medium text-blue-700">
+                                        <span class="text-xs text-slate-500 px-2 border-l border-slate-200">g/cm³</span>
+                                    </div>
+                                </div>
+                                <div class="flex justify-between items-center mb-3">
+                                    <div class="flex flex-col">
+                                        <label class="text-sm font-semibold text-slate-700">Độ ẩm vật liệu đắp (W)</label>
+                                        <span class="text-[10px] text-blue-500 cursor-pointer hover:underline no-print" onclick="switchTab('calc')">Tính ngược m3 &rarr;</span>
+                                    </div>
+                                    <div class="flex items-center border-2 border-blue-200 rounded bg-blue-50 w-32 transition-all" id="moistureWrapper">
+                                        <input type="number" id="moisture" value="11.17" step="0.01" class="w-full px-2 py-1 outline-none text-right rounded bg-transparent font-mono font-bold text-blue-800">
+                                        <span class="text-xs text-blue-600 px-2 border-l border-blue-200">%</span>
+                                    </div>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <label class="text-sm font-semibold text-slate-700">Dung trọng khô Max phòng TN (<span class="text-xs">&gamma;<sub>k max</sub></span>)</label>
+                                    <div class="flex items-center border border-slate-300 rounded bg-white w-32 transition-all">
+                                        <input type="number" id="maxDryDensity" value="1.95" step="0.01" class="w-full px-2 py-1 outline-none text-right rounded font-mono font-medium text-blue-700">
+                                        <span class="text-xs text-slate-500 px-2 border-l border-slate-200">g/cm³</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex justify-between items-center">
+                                <label class="text-sm font-medium text-slate-700">KL bình + phễu + cát ban đầu (<span class="text-xs font-semibold text-slate-500">M1</span>)</label>
+                                <div class="flex items-center border border-slate-300 rounded bg-white w-32">
+                                    <input type="number" id="m1" value="7500" class="w-full px-2 py-1 outline-none text-right rounded font-mono">
+                                    <span class="text-xs text-slate-500 px-2 border-l border-slate-200">g</span>
+                                </div>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <label class="text-sm font-medium text-slate-700">KL bình + phễu + cát còn lại (<span class="text-xs font-semibold text-slate-500">M2</span>)</label>
+                                <div class="flex items-center border border-slate-300 rounded bg-white w-32">
+                                    <input type="number" id="m2" value="3150" class="w-full px-2 py-1 outline-none text-right rounded font-mono">
+                                    <span class="text-xs text-slate-500 px-2 border-l border-slate-200">g</span>
+                                </div>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <label class="text-sm font-medium text-slate-700">KL cát đọng trong phễu (<span class="text-xs font-semibold text-slate-500">Mc</span>)</label>
+                                <div class="flex items-center border border-slate-300 rounded bg-white w-32">
+                                    <input type="number" id="mc" value="1650" class="w-full px-2 py-1 outline-none text-right rounded font-mono">
+                                    <span class="text-xs text-slate-500 px-2 border-l border-slate-200">g</span>
+                                </div>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <label class="text-sm font-medium text-slate-700">KL đất ướt từ hố đào (<span class="text-xs font-semibold text-slate-500">Mw</span>)</label>
+                                <div class="flex items-center border border-slate-300 rounded bg-white w-32">
+                                    <input type="number" id="mw" value="4050" class="w-full px-2 py-1 outline-none text-right rounded font-mono">
+                                    <span class="text-xs text-slate-500 px-2 border-l border-slate-200">g</span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex justify-between items-center pt-3 border-t border-slate-200">
+                                <label class="text-sm font-bold text-slate-800">Yêu cầu độ chặt (K &ge;)</label>
+                                <div class="flex items-center border border-slate-300 rounded bg-amber-50 w-32">
+                                    <input type="number" id="kReq" value="98" class="w-full px-2 py-1 outline-none text-right rounded bg-transparent font-bold text-amber-700">
+                                    <span class="text-xs text-slate-600 px-2 border-l border-amber-200">%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- III. Kết quả tính toán -->
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4 border-l-4 border-indigo-500 pl-3">III. Kết quả tính toán</h3>
+                        
+                        <div class="bg-white border-2 border-slate-100 rounded-xl overflow-hidden shadow-sm page-break-inside-avoid">
+                            <div class="p-4 border-b border-slate-100 flex justify-between items-center hover:bg-slate-50 transition-colors">
+                                <div>
+                                    <p class="text-sm text-slate-600">KL cát trong hố (<span class="text-xs italic">M1 - M2 - Mc</span>)</p>
+                                    <p class="text-xs text-slate-400 mt-0.5">M<sub>h</sub></p>
+                                </div>
+                                <div class="text-right">
+                                    <span class="font-mono font-semibold text-slate-800" id="resMh">-</span>
+                                    <span class="text-xs text-slate-500 ml-1">g</span>
+                                </div>
+                            </div>
+                            
+                            <div class="p-4 border-b border-slate-100 flex justify-between items-center hover:bg-slate-50 transition-colors">
+                                <div>
+                                    <p class="text-sm text-slate-600">Thể tích hố đào (<span class="text-xs italic">M<sub>h</sub> / &gamma;<sub>cát</sub></span>)</p>
+                                    <p class="text-xs text-slate-400 mt-0.5">V</p>
+                                </div>
+                                <div class="text-right">
+                                    <span class="font-mono font-semibold text-slate-800" id="resV">-</span>
+                                    <span class="text-xs text-slate-500 ml-1">cm³</span>
+                                </div>
+                            </div>
+
+                            <div class="p-4 border-b border-slate-100 flex justify-between items-center bg-blue-50/30">
+                                <div>
+                                    <p class="text-sm font-medium text-blue-800">Dung trọng ướt (<span class="text-xs italic">Mw / V</span>)</p>
+                                    <p class="text-xs text-blue-600/70 mt-0.5">&gamma;<sub>w</sub></p>
+                                </div>
+                                <div class="text-right">
+                                    <span class="font-mono font-bold text-blue-700" id="resGw">-</span>
+                                    <span class="text-xs text-blue-500 ml-1">g/cm³</span>
+                                </div>
+                            </div>
+
+                            <div class="p-4 border-b border-slate-100 flex justify-between items-center bg-indigo-50/50">
+                                <div>
+                                    <p class="text-sm font-medium text-indigo-900">Dung trọng khô HT (<span class="text-xs italic">&gamma;<sub>w</sub> / (1 + W)</span>)</p>
+                                    <p class="text-xs text-indigo-600/70 mt-0.5">&gamma;<sub>k</sub></p>
+                                </div>
+                                <div class="text-right">
+                                    <span class="font-mono font-bold text-indigo-700 text-lg" id="resGk">-</span>
+                                    <span class="text-xs text-indigo-500 ml-1">g/cm³</span>
+                                </div>
+                            </div>
+
+                            <div class="p-5 flex flex-col items-center justify-center bg-slate-800 text-white relative overflow-hidden">
+                                <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0); background-size: 16px 16px;"></div>
+                                <p class="text-sm font-medium text-slate-300 uppercase tracking-wider mb-1 z-10">Hệ số đầm chặt hiện trường</p>
+                                <div class="flex items-baseline gap-2 z-10">
+                                    <span class="text-5xl font-extrabold" id="resK">-</span>
+                                    <span class="text-xl font-medium text-slate-400">%</span>
+                                </div>
+                                <div class="mt-3 py-1 px-4 rounded-full text-sm font-bold shadow-inner z-10" id="evaluationBadge"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chữ ký -->
+                <div class="mt-12 pt-8 border-t border-slate-200 page-break-inside-avoid">
+                    <div class="grid grid-cols-3 gap-4 text-center">
+                        <div>
+                            <p class="font-bold text-slate-800">TƯ VẤN GIÁM SÁT</p>
+                            <p class="text-xs text-slate-500 italic mt-1 mb-20">(Ký, ghi rõ họ tên)</p>
+                            <div class="border-b border-dotted border-slate-400 w-3/4 mx-auto no-print"></div>
+                        </div>
+                        <div>
+                            <p class="font-bold text-slate-800">NHÀ THẦU THI CÔNG</p>
+                            <p class="text-xs text-slate-500 italic mt-1 mb-20">(Ký, ghi rõ họ tên)</p>
+                            <div class="border-b border-dotted border-slate-400 w-3/4 mx-auto no-print"></div>
+                        </div>
+                        <div>
+                            <p class="font-bold text-slate-800">NGƯỜI THÍ NGHIỆM</p>
+                            <p class="text-xs text-slate-500 italic mt-1 mb-20">(Ký, ghi rõ họ tên)</p>
+                            <div class="border-b border-dotted border-slate-400 w-3/4 mx-auto no-print"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 2: TIỆN ÍCH TÍNH NGƯỢC KHỐI LƯỢNG M3   -->
+        <!-- ========================================== -->
+        <div id="tabCalc" class="hidden no-print">
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+                <div class="p-6 md:p-8 border-b border-slate-200 bg-slate-50">
+                    <h2 class="text-xl font-bold text-slate-800 mb-2">Công cụ Tính Ngược Khối Lượng Mẫu Khô (m3)</h2>
+                    <p class="text-slate-600 text-sm">Hỗ trợ tính toán nhanh khối lượng hộp và vật liệu sau khi sấy khô dựa trên độ ẩm (W) mục tiêu. Phù hợp để làm khớp số liệu biên bản.</p>
+                </div>
+
+                <div class="p-6 md:p-8 grid grid-cols-1 md:grid-cols-2 gap-10">
+                    <!-- Form nhập -->
+                    <div class="space-y-5">
+                        <div class="bg-blue-50 p-4 rounded-lg border border-blue-100">
+                            <label class="block text-sm font-semibold text-blue-900 mb-1">Độ ẩm (W) muốn đạt</label>
+                            <div class="flex items-center">
+                                <input type="number" id="calcW" value="11.17" step="0.01" class="w-full px-3 py-2 outline-none rounded-l border border-blue-300 font-bold text-blue-700">
+                                <span class="bg-blue-200 text-blue-800 px-4 py-2 rounded-r border-y border-r border-blue-300 font-bold">%</span>
+                            </div>
+                            <p class="text-xs text-blue-600 mt-1 italic">Ví dụ: Muốn K đạt 98% thì W cần khoảng 11.17%</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Khối lượng hộp rỗng (m1)</label>
+                            <div class="flex items-center">
+                                <input type="number" id="calcM1" value="111" class="w-full px-3 py-2 outline-none rounded-l border border-slate-300 focus:border-blue-500">
+                                <span class="bg-slate-100 text-slate-600 px-4 py-2 rounded-r border-y border-r border-slate-300">g</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">KL hộp + vật liệu ướt (m2)</label>
+                            <div class="flex items-center">
+                                <input type="number" id="calcM2" value="310" class="w-full px-3 py-2 outline-none rounded-l border border-slate-300 focus:border-blue-500">
+                                <span class="bg-slate-100 text-slate-600 px-4 py-2 rounded-r border-y border-r border-slate-300">g</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kết quả tính ngược -->
+                    <div class="flex flex-col justify-center">
+                        <div class="bg-slate-800 text-white p-6 rounded-xl shadow-lg relative overflow-hidden">
+                            <div class="absolute -right-4 -top-4 opacity-10">
+                                <i class="fa-solid fa-calculator text-8xl"></i>
+                            </div>
+                            <h3 class="text-slate-300 text-sm font-medium uppercase tracking-wider mb-2">KL hộp + vật liệu KHÔ cần có (m3)</h3>
+                            <div class="flex items-baseline gap-2 mb-4">
+                                <span class="text-5xl font-bold text-emerald-400" id="resCalcM3">290.0</span>
+                                <span class="text-xl text-slate-400">g</span>
+                            </div>
+                            
+                            <div class="bg-slate-900 rounded p-3 text-xs font-mono text-slate-400 mt-2">
+                                <p>Công thức áp dụng:</p>
+                                <p class="text-slate-300 mt-1">m3 = (m2 + (W/100) * m1) / (1 + W/100)</p>
+                            </div>
+                        </div>
+
+                        <button onclick="applyMoistureToReport()" class="mt-6 w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-4 rounded-lg shadow-md transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-check-circle"></i> Áp dụng Độ Ẩm (W) sang Biên Bản
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- LOGIC CHUYỂN TAB ---
+        function switchTab(tabId) {
+            const reportTab = document.getElementById('tabReport');
+            const calcTab = document.getElementById('tabCalc');
+            const btnReport = document.getElementById('btnTabReport');
+            const btnCalc = document.getElementById('btnTabCalc');
+
+            if (tabId === 'report') {
+                reportTab.classList.remove('hidden');
+                calcTab.classList.add('hidden');
+                
+                btnReport.classList.add('border-blue-600', 'text-blue-600', 'font-bold');
+                btnReport.classList.remove('border-transparent', 'text-slate-500', 'font-medium');
+                
+                btnCalc.classList.add('border-transparent', 'text-slate-500', 'font-medium');
+                btnCalc.classList.remove('border-blue-600', 'text-blue-600', 'font-bold');
+            } else {
+                reportTab.classList.add('hidden');
+                calcTab.classList.remove('hidden');
+                
+                btnCalc.classList.add('border-blue-600', 'text-blue-600', 'font-bold');
+                btnCalc.classList.remove('border-transparent', 'text-slate-500', 'font-medium');
+                
+                btnReport.classList.add('border-transparent', 'text-slate-500', 'font-medium');
+                btnReport.classList.remove('border-blue-600', 'text-blue-600', 'font-bold');
+            }
+        }
+
+        // --- LOGIC TÍNH TOÁN BIÊN BẢN (TAB 1) ---
+        const reportInputs = {
+            sandDensity: document.getElementById('sandDensity'),
+            moisture: document.getElementById('moisture'),
+            maxDryDensity: document.getElementById('maxDryDensity'),
+            m1: document.getElementById('m1'),
+            m2: document.getElementById('m2'),
+            mc: document.getElementById('mc'),
+            mw: document.getElementById('mw'),
+            kReq: document.getElementById('kReq')
+        };
+
+        const reportOutputs = {
+            Mh: document.getElementById('resMh'),
+            V: document.getElementById('resV'),
+            Gw: document.getElementById('resGw'),
+            Gk: document.getElementById('resGk'),
+            K: document.getElementById('resK'),
+            Badge: document.getElementById('evaluationBadge')
+        };
+
+        function calculateDensity() {
+            const sand_d = parseFloat(reportInputs.sandDensity.value) || 0;
+            const w = parseFloat(reportInputs.moisture.value) || 0;
+            const max_dry_d = parseFloat(reportInputs.maxDryDensity.value) || 0;
+            const m1 = parseFloat(reportInputs.m1.value) || 0;
+            const m2 = parseFloat(reportInputs.m2.value) || 0;
+            const mc = parseFloat(reportInputs.mc.value) || 0;
+            const mw = parseFloat(reportInputs.mw.value) || 0;
+            const k_req = parseFloat(reportInputs.kReq.value) || 0;
+
+            if (sand_d === 0 || max_dry_d === 0) return;
+
+            const mh = m1 - m2 - mc;
+            const v = mh / sand_d;
+            let gw = 0; if (v > 0) gw = mw / v;
+            
+            const w_decimal = w / 100;
+            const gk = gw / (1 + w_decimal);
+            const k = (gk / max_dry_d) * 100;
+
+            reportOutputs.Mh.textContent = mh > 0 ? mh.toLocaleString() : '0';
+            reportOutputs.V.textContent = v > 0 ? v.toFixed(2) : '0.00';
+            reportOutputs.Gw.textContent = gw > 0 ? gw.toFixed(3) : '0.000';
+            reportOutputs.Gk.textContent = gk > 0 ? gk.toFixed(3) : '0.000';
+            reportOutputs.K.textContent = k > 0 ? k.toFixed(2) : '0.00';
+
+            if (k > 0) {
+                if (k >= k_req) {
+                    reportOutputs.Badge.textContent = "ĐẠT YÊU CẦU";
+                    reportOutputs.Badge.className = "mt-3 py-1.5 px-5 rounded-full text-sm font-bold shadow-sm z-10 bg-emerald-500 text-white border border-emerald-400";
+                } else {
+                    reportOutputs.Badge.textContent = "KHÔNG ĐẠT";
+                    reportOutputs.Badge.className = "mt-3 py-1.5 px-5 rounded-full text-sm font-bold shadow-sm z-10 bg-red-500 text-white border border-red-400";
+                }
+            } else {
+                reportOutputs.Badge.textContent = "CHỜ SỐ LIỆU";
+                reportOutputs.Badge.className = "mt-3 py-1.5 px-5 rounded-full text-sm font-bold shadow-sm z-10 bg-slate-600 text-slate-300";
+            }
+        }
+
+        for (let key in reportInputs) {
+            reportInputs[key].addEventListener('input', calculateDensity);
+        }
+
+        // --- LOGIC TÍNH NGƯỢC (TAB 2) ---
+        const calcInputs = {
+            w: document.getElementById('calcW'),
+            m1: document.getElementById('calcM1'),
+            m2: document.getElementById('calcM2')
+        };
+        const outCalcM3 = document.getElementById('resCalcM3');
+
+        function calculateReverseM3() {
+            const w_pct = parseFloat(calcInputs.w.value) || 0;
+            const m1 = parseFloat(calcInputs.m1.value) || 0;
+            const m2 = parseFloat(calcInputs.m2.value) || 0;
+
+            const w_dec = w_pct / 100;
+            
+            // m3 = (m2 + w_dec * m1) / (1 + w_dec)
+            if (w_dec > -1) {
+                const m3 = (m2 + w_dec * m1) / (1 + w_dec);
+                outCalcM3.textContent = m3 > 0 ? m3.toFixed(1) : '0.0';
+            }
+        }
+
+        for (let key in calcInputs) {
+            calcInputs[key].addEventListener('input', calculateReverseM3);
+        }
+
+        // Đồng bộ dữ liệu từ Tab 2 sang Tab 1
+        function applyMoistureToReport() {
+            const targetW = calcInputs.w.value;
+            reportInputs.moisture.value = targetW;
+            calculateDensity(); // Cập nhật lại biên bản
+            switchTab('report'); // Tự động quay về Tab 1
+            
+            // Hiệu ứng highlight nhẹ ô Độ ẩm ở Tab 1 để người dùng chú ý
+            const moistureBox = document.getElementById('moistureWrapper');
+            moistureBox.classList.add('ring-4', 'ring-emerald-300');
+            setTimeout(() => {
+                moistureBox.classList.remove('ring-4', 'ring-emerald-300');
+            }, 1200);
+        }
+
+        // Khởi tạo
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('currentDate').valueAsDate = new Date();
+            calculateDensity();
+            calculateReverseM3();
+        });
+    </script>
+</body>
+</html>
